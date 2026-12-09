@@ -36,7 +36,13 @@ Then open `http://localhost:8000`.
 
 ## Deployment (Cloudflare Pages — Free Tier)
 
+**Production deployment is intentionally pending final browser QA and approval.** The active implementation is being reviewed on `version/gemini`; the production `main` branch will be created only after that review is complete.
+
+After approval:
+
 1. Connect `https://github.com/padmabhushanpagare/bhushan-technologies-` in the Cloudflare Pages dashboard.
-2. Select the default branch (`main`).
-3. Leave **Build command** empty and set **Build output directory** to `/` (root).
-4. Deploy. Cloudflare Pages will serve the site over HTTPS on a free `*.pages.dev` subdomain and automatically apply `_headers` and `404.html`.
+2. Select `main` as the production branch.
+3. Leave **Build command** empty and set **Build output directory** to `/` (repository root).
+4. Deploy. Cloudflare Pages will serve the site over HTTPS on its assigned `*.pages.dev` subdomain and apply `_headers` and `404.html`.
+
+After the production domain is assigned, add its canonical URL and absolute Open Graph/Twitter image URLs to the page metadata.
