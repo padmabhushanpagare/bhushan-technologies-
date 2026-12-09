@@ -16,7 +16,7 @@ Zero-framework, zero-backend static site engineered for fast global delivery on 
 │   ├── css/
 │   │   └── styles.css       # Mobile-first responsive CSS design system
 │   ├── js/
-│   │   └── main.js          # Vanilla JS navigation, active scroll spy, reveal observer, mailto composer
+│   │   └── main.js          # Vanilla JS navigation, active scroll spy, reveal observer, WhatsApp enquiry composer
 │   └── img/
 │       ├── favicon.svg      # Geometric B-inspired brand mark SVG
 │       ├── og-card.svg      # Open Graph social card source

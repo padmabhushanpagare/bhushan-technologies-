@@ -126,15 +126,22 @@
 
       function showCopied() {
         btn.textContent = 'Copied';
+        btn.setAttribute('aria-label', 'Copied to clipboard');
         setTimeout(function () {
           btn.textContent = defaultLabel;
+          btn.removeAttribute('aria-label');
         }, 2000);
       }
 
+      function showCopyError() {
+        btn.textContent = 'Copy failed';
+        setTimeout(function () {
+          btn.textContent = defaultLabel;
+        }, 2500);
+      }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(value).then(showCopied).catch(function () {
-          showCopied();
-        });
+        navigator.clipboard.writeText(value).then(showCopied).catch(showCopyError);
       } else {
         var temp = document.createElement('textarea');
         temp.value = value;
@@ -143,13 +150,18 @@
         temp.style.left = '-9999px';
         document.body.appendChild(temp);
         temp.select();
+        var copied = false;
         try {
-          document.execCommand('copy');
+          copied = document.execCommand('copy');
         } catch (e) {
-          // Ignore fallback errors
+          copied = false;
         }
         document.body.removeChild(temp);
-        showCopied();
+        if (copied) {
+          showCopied();
+        } else {
+          showCopyError();
+        }
       }
     });
   }
@@ -158,62 +170,65 @@
   bindCopyButton('copy-email-btn', 'business-email-link', 'Copy email', 'data-email');
   bindCopyButton('copy-phone-btn', 'business-phone-link', 'Copy number', 'data-phone');
 
-  // Structured mailto enquiry composer
+  // WhatsApp enquiry composer
   var enquiryForm = document.getElementById('enquiry-form');
   var formStatus = document.getElementById('form-status');
+  var phoneLink = document.getElementById('business-phone-link');
 
-  if (enquiryForm && emailLink) {
+  if (enquiryForm && phoneLink) {
     enquiryForm.addEventListener('submit', function (event) {
       event.preventDefault();
 
-      var recipient = (emailLink.getAttribute('data-email') || emailLink.textContent || '').trim();
+      if (!enquiryForm.checkValidity()) {
+        enquiryForm.reportValidity();
+        if (formStatus) {
+          formStatus.textContent = 'Please enter your name, a valid email if provided, and a brief project summary.';
+          formStatus.className = 'form-status form-status--err';
+        }
+        return;
+      }
+
+      var phone = (phoneLink.getAttribute('data-phone') || '').replace(/\D/g, '');
       var name = (document.getElementById('enquiry-name').value || '').trim();
       var company = (document.getElementById('enquiry-company').value || '').trim();
       var senderEmail = (document.getElementById('enquiry-email').value || '').trim();
       var service = (document.getElementById('enquiry-service').value || '').trim();
       var brief = (document.getElementById('enquiry-brief').value || '').trim();
 
-      if (!name || !senderEmail || !brief) {
+      if (!phone || !name || !brief) {
         if (formStatus) {
-          formStatus.textContent = 'Please complete your name, email, and a brief project summary.';
+          formStatus.textContent = 'Please complete your name and project summary before continuing.';
           formStatus.className = 'form-status form-status--err';
         }
         return;
       }
 
-      var subject = '[Project Enquiry] ' + (service || 'General') + ' — ' + (company || name);
       var bodyLines = [
+        'Hi Bhushan, I would like to discuss a project with Bhushan Technologies.',
+        '',
         'Name: ' + name,
         'Company: ' + (company || 'Not specified'),
-        'Reply Email: ' + senderEmail,
+        'Reply Email: ' + (senderEmail || 'Not provided'),
         'Focus Area: ' + (service || 'General Enquiry'),
         '',
         'Project Summary:',
         brief
       ];
-
-      var mailtoHref =
-        'mailto:' +
-        encodeURIComponent(recipient) +
-        '?subject=' +
-        encodeURIComponent(subject) +
-        '&body=' +
-        encodeURIComponent(bodyLines.join('\n'));
-
-      enquiryForm.setAttribute('data-last-mailto', mailtoHref);
+      var whatsappHref = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(bodyLines.join('\n'));
 
       if (formStatus) {
-        formStatus.textContent =
-          'Opening your email client with a pre-filled enquiry to ' + recipient + '.';
+        formStatus.textContent = 'Opening WhatsApp with your project details. Review the message and send it when ready.';
         formStatus.className = 'form-status form-status--ok';
       }
 
-      var mailLink = document.createElement('a');
-      mailLink.href = mailtoHref;
-      mailLink.style.display = 'none';
-      document.body.appendChild(mailLink);
-      mailLink.click();
-      document.body.removeChild(mailLink);
+      var whatsappLink = document.createElement('a');
+      whatsappLink.href = whatsappHref;
+      whatsappLink.target = '_blank';
+      whatsappLink.rel = 'noopener noreferrer';
+      whatsappLink.style.display = 'none';
+      document.body.appendChild(whatsappLink);
+      whatsappLink.click();
+      document.body.removeChild(whatsappLink);
     });
   }
 })();
